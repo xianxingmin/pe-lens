@@ -1,35 +1,18 @@
-# byte-compiled / cache
+# 生成的合成样本，不入库
+demo/sample_x64.exe
+docs/demo/
+docs/tests/
+
+# Python
 __pycache__/
 *.py[cod]
-*$py.class
-*.so
-
-# distribution / packaging
+*.egg-info/
 build/
 dist/
-*.egg-info/
-.eggs/
-
-# virtual environments
 .venv/
 venv/
-env/
 
-# testing
+# 测试与工具产物
 .pytest_cache/
-.coverage
-htmlcov/
-.tox/
-
-# editors / OS
-.vscode/
-.idea/
-*.swp
-.DS_Store
-Thumbs.db
-
-# generated artefacts
-demo/sample_x64.exe
-*.dump
-*.bin
-!demo/*.bin
+.mypy_cache/
+.ruff_cache/
