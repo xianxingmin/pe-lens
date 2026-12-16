@@ -57,6 +57,14 @@ from .entropy import (
     shannon_entropy,
 )
 from .pe import DataDirectory, PEError, PEImage, Section
+from .pe_extra import (
+    DebugEntry,
+    TLSInfo,
+    read_codeview,
+    read_debug_directory,
+    read_pdb_path,
+    read_tls,
+)
 from .reloc import (
     Relocation,
     RelocationBlock,
@@ -123,5 +131,11 @@ __all__ = [
     "entropy_map",
     "classify",
     "find_packed_regions",
+    "read_tls",
+    "read_debug_directory",
+    "read_pdb_path",
+    "read_codeview",
+    "TLSInfo",
+    "DebugEntry",
     "__version__",
 ]
