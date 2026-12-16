@@ -51,6 +51,15 @@ from .disasm import (
 from .pe import DataDirectory, PEError, PEImage, Section
 from .runtime import BuildReport, RuntimeImage, SectionDiff, compare_builds
 from .unwind import RuntimeFunction, UnwindTable
+from .vtable import (
+    VTable,
+    VTableSlot,
+    find_vtable_slots,
+    find_vtables,
+    read_vtable_at,
+    references_to,
+    slot_of,
+)
 from .xrefs import (
     CallSite,
     find_callers,
@@ -84,5 +93,12 @@ __all__ = [
     "find_vtable_slot_calls",
     "scan_indirect_call_pattern",
     "CallSite",
+    "VTable",
+    "VTableSlot",
+    "find_vtables",
+    "find_vtable_slots",
+    "read_vtable_at",
+    "references_to",
+    "slot_of",
     "__version__",
 ]
