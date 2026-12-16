@@ -40,6 +40,7 @@ Quick start
 """
 
 from .pe import DataDirectory, PEError, PEImage, Section
+from .unwind import RuntimeFunction, UnwindTable
 
 __version__ = "0.2.0"
 
@@ -48,5 +49,7 @@ __all__ = [
     "PEError",
     "Section",
     "DataDirectory",
+    "UnwindTable",
+    "RuntimeFunction",
     "__version__",
 ]
