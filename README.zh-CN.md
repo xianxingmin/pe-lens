@@ -7,14 +7,17 @@
 <details>
 <summary><b>🇨🇳 国内访问提示</b>（点击展开）</summary>
 
-GitHub 在部分网络环境下加载较慢。可用以下任一方式加速访问本仓库：
+GitHub 在部分网络环境下加载较慢。可用以下任一方式访问本仓库：
 
 | 用途 | 加速地址 |
 |---|---|
 | 克隆仓库 | `git clone https://gh-proxy.com/https://github.com/xianxingmin/pe-lens.git` |
-| 读取 README / 源码 | `https://gh-proxy.com/https://raw.githubusercontent.com/xianxingmin/pe-lens/main/README.zh-CN.md` |
+| 读取 README / 源码 | `https://cdn.jsdelivr.net/gh/xianxingmin/pe-lens@main/README.zh-CN.md` |
+| 浏览全部文件 | `https://data.jsdelivr.com/v1/package/gh/xianxingmin/pe-lens@main` |
 | 下载源码包 | `https://gh-proxy.com/https://github.com/xianxingmin/pe-lens/archive/refs/heads/main.zip` |
-| CDN 读取 | `https://cdn.jsdelivr.net/gh/xianxingmin/pe-lens@main/README.zh-CN.md` |
+
+jsDelivr 为独立 CDN，不依赖 GitHub 主站；即使主站不可达，README 与全部源码
+仍可经上述地址获取。
 
 </details>
 

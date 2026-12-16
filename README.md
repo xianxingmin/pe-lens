@@ -14,12 +14,16 @@ disassembly sweep gets wrong.**
 
 GitHub can be slow to load on some networks. Any of these routes will work:
 
-| Purpose | Accelerated URL |
+| Purpose | URL |
 |---|---|
 | Clone the repository | `git clone https://gh-proxy.com/https://github.com/xianxingmin/pe-lens.git` |
-| Read README / source | `https://gh-proxy.com/https://raw.githubusercontent.com/xianxingmin/pe-lens/main/README.md` |
+| Read README / source | `https://cdn.jsdelivr.net/gh/xianxingmin/pe-lens@main/README.md` |
+| Browse every file | `https://data.jsdelivr.com/v1/package/gh/xianxingmin/pe-lens@main` |
 | Download source archive | `https://gh-proxy.com/https://github.com/xianxingmin/pe-lens/archive/refs/heads/main.zip` |
-| Read via CDN | `https://cdn.jsdelivr.net/gh/xianxingmin/pe-lens@main/README.md` |
+
+jsDelivr is an independent CDN and does not depend on the GitHub main site.
+If the main site is unreachable, the README and every source file remain
+available through the addresses above.
 
 </details>
 
