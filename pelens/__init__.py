@@ -48,6 +48,14 @@ from .disasm import (
     linear_sweep,
     reachable_functions,
 )
+from .entropy import (
+    EntropyBlock,
+    classify,
+    entropy_map,
+    find_packed_regions,
+    scan_entropy,
+    shannon_entropy,
+)
 from .pe import DataDirectory, PEError, PEImage, Section
 from .reloc import (
     Relocation,
@@ -110,5 +118,10 @@ __all__ = [
     "Relocation",
     "RelocationBlock",
     "RelocationType",
+    "shannon_entropy",
+    "scan_entropy",
+    "entropy_map",
+    "classify",
+    "find_packed_regions",
     "__version__",
 ]
