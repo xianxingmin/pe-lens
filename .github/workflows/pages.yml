@@ -1,0 +1,45 @@
+name: Deploy documentation to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+      - name: Copy documentation into the site root
+        run: |
+          mkdir -p _site
+          cp README.md _site/index.md
+          cp README.zh-CN.md _site/README.zh-CN.md
+          cp -r pelens _site/pelens
+          cp -r demo _site/demo
+          cp -r tests _site/tests
+          cp LICENSE pyproject.toml requirements.txt _site/
+      - name: Render the README as HTML
+        uses: actions/markdownlint-cli2-action@0
+        with:
+          files: []
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4

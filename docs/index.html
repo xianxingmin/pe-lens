@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pe-lens — x64 PE 静态分析工具集</title>
+<meta name="description" content="x64 PE 静态分析工具集：精确函数边界、递归下降反汇编与控制流图、虚表反向定位、基址重定位表解析、熵分布图。">
+<style>
+  :root { color-scheme: light dark; }
+  body { font-family: -apple-system, "Segoe UI", "Microsoft YaHei", sans-serif;
+         max-width: 860px; margin: 0 auto; padding: 2.5rem 1.5rem; line-height: 1.7; }
+  h1 { border-bottom: 1px solid #8883; padding-bottom: .4rem; }
+  a { color: #0969da; }
+  .meta { background: #8881; border-radius: 8px; padding: 1rem 1.2rem; margin: 1.5rem 0; }
+  .meta p { margin: .35rem 0; }
+  code { background: #8881; padding: .15em .4em; border-radius: 4px; font-size: .9em; }
+  ul { padding-left: 1.4rem; }
+  li { margin: .3rem 0; }
+  footer { margin-top: 3rem; font-size: .9em; opacity: .75; border-top: 1px solid #8883; padding-top: 1rem; }
+  @media (prefers-color-scheme: dark) { a { color: #4493f8; } }
+</style>
+</head>
+<body>
+<h1>pe-lens</h1>
+<p><strong>面向 x64 PE 映像的静态分析工具集</strong>，围绕线性反汇编扫描最容易出错的地方构建。</p>
+
+<div class="meta">
+<p>🏢 <strong>西安星旻文化科技有限公司</strong> 自研工具</p>
+<p>📦 9 个模块 · 16 次提交 · 41 项自动化测试 · 确定性合成样本</p>
+<p>🔗 源码仓库：<a href="https://github.com/xianxingmin/pe-lens">github.com/xianxingmin/pe-lens</a></p>
+<p>👤 个人主页：<a href="https://github.com/xianxingmin">github.com/xianxingmin</a></p>
+</div>
+
+<h2>它解决什么问题</h2>
+<p>绝大多数静态分析都从「线性扫描」开始：把 A 到 B 之间的字节逐条解码。这是最直观的做法，也很快，但出错的频率高得出人意料——</p>
+<ul>
+<li><strong>填充与夹杂数据会让解码器失步。</strong>链接器插入的跳表、常量池往往不是 <code>0xCC</code>，一旦被当成指令解码，此后每一个地址都是垃圾，而输出看起来仍然像合理的汇编。</li>
+<li><strong>函数的真实边界不等于填充所在的位置。</strong>函数内部含有跳表或与代码交织的数据时，边界一旦错，后续每个结论都会被静默污染。</li>
+</ul>
+
+<h2>九个模块</h2>
+<ul>
+<li><code>pe.py</code> — PE/COFF 解析，导入名与导入地址表槽位严格分离</li>
+<li><code>unwind.py</code> — 依 x64 异常目录恢复精确函数边界</li>
+<li><code>disasm.py</code> — 递归下降反汇编与真实控制流图</li>
+<li><code>xrefs.py</code> — 调用者扫描、RIP 相对引用、虚表槽位枚举</li>
+<li><code>runtime.py</code> — 运行态映像与构建一致性校验</li>
+<li><code>vtable.py</code> — 虚表发现与反向定位（函数 → 槽位）</li>
+<li><code>reloc.py</code> — 基址重定位表解析，运行态地址与 RVA 的桥</li>
+<li><code>entropy.py</code> — 分块香农熵，区分代码与加密数据</li>
+<li><code>pe_extra.py</code> — TLS 回调与调试目录（PDB 路径）</li>
+</ul>
+
+<h2>文档</h2>
+<ul>
+<li><a href="https://github.com/xianxingmin/pe-lens/blob/main/README.zh-CN.md">中文 README</a></li>
+<li><a href="https://github.com/xianxingmin/pe-lens/blob/main/README.md">English README</a></li>
+<li><a href="https://github.com/xianxingmin/pe-lens/tree/main/pelens">源码目录</a></li>
+<li><a href="https://github.com/xianxingmin/pe-lens/tree/main/tests">测试目录</a></li>
+</ul>
+
+<footer>
+本页由仓库 <code>docs/</code> 目录经 GitHub Pages 发布。<br>
+许可证：MIT
+</footer>
+</body>
+</html>
