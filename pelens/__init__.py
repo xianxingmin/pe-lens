@@ -1,0 +1,52 @@
+"""pe-lens -- a small, dependency-light toolkit for static PE analysis.
+
+The focus is on *methodology*: the parts of static reverse engineering where
+the obvious approach silently produces wrong answers.
+
+Modules
+-------
+:mod:`pelens.pe`
+    PE/COFF parsing: sections, RVA translation, imports with IAT slots kept
+    separate from import names.
+:mod:`pelens.unwind`
+    Exact function boundaries from the x64 exception directory.
+:mod:`pelens.disasm`
+    Recursive-descent disassembly with a real CFG, plus reachability.
+:mod:`pelens.xrefs`
+    Callers, RIP-relative references, and vtable-slot call enumeration.
+:mod:`pelens.runtime`
+    Runtime image dumps and build-consistency checking.
+:mod:`pelens.vtable`
+    Virtual-table discovery and *reverse* lookup (which table holds this
+    function, and at which slot).
+:mod:`pelens.reloc`
+    Base relocation table parsing -- the bridge between runtime absolute
+    addresses and file-relative RVAs.
+:mod:`pelens.entropy`
+    Shannon entropy per block, used to tell code from encrypted data.
+:mod:`pelens.pe_extra`
+    TLS callbacks (code that runs *before* the entry point) and the debug
+    directory (PDB path, build fingerprints).
+
+Quick start
+-----------
+>>> from pelens import PEImage, UnwindTable, Disassembler
+>>> img = PEImage(open("sample.exe", "rb").read(), "sample.exe")  # doctest: +SKIP
+>>> tbl = UnwindTable.from_pe(img)                                    # doctest: +SKIP
+>>> d = Disassembler(img)                                             # doctest: +SKIP
+>>> cfg = d.function_at(tbl.functions[0].begin)                      # doctest: +SKIP
+>>> cfg.stats()                                                       # doctest: +SKIP
+{'instructions': 412, 'edges': 480, 'indirect_branches': 3}
+"""
+
+from .pe import DataDirectory, PEError, PEImage, Section
+
+__version__ = "0.2.0"
+
+__all__ = [
+    "PEImage",
+    "PEError",
+    "Section",
+    "DataDirectory",
+    "__version__",
+]
