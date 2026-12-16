@@ -49,6 +49,12 @@ from .disasm import (
     reachable_functions,
 )
 from .pe import DataDirectory, PEError, PEImage, Section
+from .reloc import (
+    Relocation,
+    RelocationBlock,
+    RelocationTable,
+    RelocationType,
+)
 from .runtime import BuildReport, RuntimeImage, SectionDiff, compare_builds
 from .unwind import RuntimeFunction, UnwindTable
 from .vtable import (
@@ -100,5 +106,9 @@ __all__ = [
     "read_vtable_at",
     "references_to",
     "slot_of",
+    "RelocationTable",
+    "Relocation",
+    "RelocationBlock",
+    "RelocationType",
     "__version__",
 ]
