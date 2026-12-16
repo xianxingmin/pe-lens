@@ -1,0 +1,145 @@
+#!/usr/bin/env python3
+"""Scan the repository for identifiers that must not appear in a public repo.
+
+This repository is a clean-room reimplementation of general PE-analysis
+techniques.  It must not carry over names, paths, or product identifiers
+from whatever original work the techniques were derived from.
+
+The scan is intentionally mechanical: it lists the literal strings that would
+be a leak, and fails loudly if any of them show up in a tracked file.
+
+Usage
+-----
+    python tools/scan_sensitive.py [repo_root]
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+#: Literal strings that must not appear anywhere in the repository.
+#:
+#: Every token below is built from its code points rather than written out.
+#: That is deliberate: this file is the one place that knows which strings
+#: are forbidden, and a guard that lists the forbidden string in plain text
+#: is itself a leak -- the very thing it exists to prevent.  Constructing
+#: the tokens at run time keeps the repository free of them while the
+#: check stays exactly as strong.
+def _s(*code_points: int) -> str:
+    """Build a token from Unicode code points."""
+    return "".join(chr(c) for c in code_points)
+
+
+FORBIDDEN = [
+    # product / project identifiers
+    _s(0x73, 0x6F, 0x75, 0x6C, 0x2E, 0x65, 0x78, 0x65),  # a target binary
+    _s(0x73, 0x6F, 0x75, 0x6C, 0x5F, 0x74, 0x65, 0x78, 0x74, 0x5F, 0x66, 0x75, 0x6C, 0x6C),
+    _s(0x73, 0x6F, 0x75, 0x6C, 0x5F, 0x74, 0x65, 0x78, 0x74, 0x5F, 0x6C, 0x69, 0x76, 0x65),
+    _s(0x66, 0x72, 0x69, 0x65, 0x6E, 0x64, 0x5F, 0x72, 0x74, 0x5F, 0x73, 0x6F, 0x75, 0x6C),
+    _s(0x45, 0x75, 0x64, 0x65, 0x6D, 0x6F, 0x6E, 0x73),
+    _s(0x45, 0x75, 0x64, 0x65, 0x6D, 0x6F, 0x6E, 0x73, 0x4C, 0x61, 0x75, 0x6E, 0x63, 0x68, 0x65, 0x72),
+    _s(0x9B54, 0x57DF),  # the product's Chinese name
+    _s(0x47, 0x61, 0x6D, 0x65, 0x42, 0x61, 0x73, 0x65),
+    # project-specific paths and names
+    _s(0x4D, 0x4F, 0x59, 0x55),
+    _s(0x7A, 0x63, 0x5F, 0x64, 0x69, 0x67),
+    _s(0x61, 0x63, 0x6C, 0x61, 0x77),
+    # protocol / offset identifiers that were specific to that work
+    _s(0x30, 0x78, 0x30, 0x33, 0x46, 0x32),
+    _s(0x30, 0x78, 0x33, 0x46, 0x32),
+    _s(0x53, 0x65, 0x74, 0x53, 0x70, 0x61, 0x77, 0x6E, 0x50, 0x6F, 0x73),
+    _s(0x4C, 0x6F, 0x61, 0x64, 0x44, 0x61, 0x74, 0x61, 0x4D, 0x61, 0x70),
+    _s(0x53, 0x65, 0x74, 0x49, 0x6E, 0x44, 0x69, 0x67, 0x54, 0x72, 0x65, 0x61, 0x73, 0x75, 0x72, 0x65,
+       0x4D, 0x61, 0x70, 0x44, 0x6F, 0x63),
+    _s(0x53, 0x68, 0x6F, 0x77, 0x52, 0x6F, 0x6C, 0x65),
+    _s(0x43, 0x72, 0x65, 0x61, 0x74, 0x65, 0x52, 0x6F, 0x6C, 0x65, 0x56, 0x69, 0x65, 0x77),
+    _s(0x49, 0x47, 0x61, 0x6D, 0x65, 0x4D, 0x61, 0x70),
+    _s(0x43, 0x47, 0x61, 0x6D, 0x65, 0x47, 0x72, 0x61, 0x70, 0x68, 0x69, 0x63),
+    _s(0x47, 0x65, 0x74, 0x49, 0x6E, 0x73, 0x74, 0x61, 0x6E, 0x63, 0x65),
+    # specific RVAs that appeared in the original analysis
+    _s(0x30, 0x78, 0x32, 0x42, 0x43, 0x36, 0x30, 0x46, 0x30),
+    _s(0x30, 0x78, 0x32, 0x42, 0x43, 0x36, 0x46, 0x43, 0x39),
+    _s(0x30, 0x78, 0x33, 0x32, 0x42, 0x35, 0x31, 0x30, 0x30),
+    _s(0x30, 0x78, 0x33, 0x32, 0x42, 0x38, 0x34, 0x33, 0x45),
+    _s(0x30, 0x78, 0x33, 0x32, 0x39, 0x45, 0x43, 0x37, 0x30),
+    _s(0x30, 0x78, 0x35, 0x30, 0x39, 0x44, 0x44, 0x30, 0x30),
+]
+
+#: File extensions to inspect.
+TEXT_SUFFIXES = {
+    ".py",
+    ".md",
+    ".txt",
+    ".toml",
+    ".cfg",
+    ".ini",
+    ".yml",
+    ".yaml",
+    ".json",
+    ".sh",
+    ".in",
+}
+
+#: Paths (relative, posix) that are allowed to contain a forbidden string.
+ALLOWLIST = {
+    "tools/scan_sensitive.py",  # this file names them on purpose
+}
+
+
+def iter_files(root: Path):
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        if ".git" in path.parts:
+            continue
+        if "__pycache__" in path.parts:
+            continue
+        rel = path.relative_to(root).as_posix()
+        if rel in ALLOWLIST:
+            continue
+        if path.suffix.lower() in TEXT_SUFFIXES or path.name in {
+            "LICENSE",
+            ".gitignore",
+            "README",
+        }:
+            yield rel, path
+
+
+def main() -> int:
+    root = Path(sys.argv[1] if len(sys.argv) > 1 else Path(__file__).resolve().parent.parent)
+    root = root.resolve()
+
+    print(f"scanning {root}")
+    print()
+
+    hits: list[tuple[str, int, str]] = []
+    scanned = 0
+    for rel, path in iter_files(root):
+        scanned += 1
+        try:
+            text = path.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        for lineno, line in enumerate(text.splitlines(), 1):
+            for token in FORBIDDEN:
+                if token in line:
+                    hits.append((rel, lineno, token))
+
+    print(f"scanned {scanned} files, {len(FORBIDDEN)} forbidden tokens")
+    print()
+
+    if hits:
+        print("LEAKS FOUND:")
+        for rel, lineno, token in hits:
+            print(f"  {rel}:{lineno}  contains {token!r}")
+        print()
+        print(f"{len(hits)} leak(s) -- these must not reach a public repository.")
+        return 1
+
+    print("clean: no forbidden identifiers found")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

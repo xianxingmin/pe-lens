@@ -1,0 +1,35 @@
+# byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# virtual environments
+.venv/
+venv/
+env/
+
+# testing
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+
+# editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# generated artefacts
+demo/sample_x64.exe
+*.dump
+*.bin
+!demo/*.bin
