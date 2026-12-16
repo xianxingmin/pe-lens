@@ -39,6 +39,15 @@ Quick start
 {'instructions': 412, 'edges': 480, 'indirect_branches': 3}
 """
 
+from .disasm import (
+    CFG,
+    Disassembler,
+    Instruction,
+    build_call_graph,
+    collect_switch_targets,
+    linear_sweep,
+    reachable_functions,
+)
 from .pe import DataDirectory, PEError, PEImage, Section
 from .unwind import RuntimeFunction, UnwindTable
 
@@ -51,5 +60,12 @@ __all__ = [
     "DataDirectory",
     "UnwindTable",
     "RuntimeFunction",
+    "Disassembler",
+    "CFG",
+    "Instruction",
+    "collect_switch_targets",
+    "build_call_graph",
+    "reachable_functions",
+    "linear_sweep",
     "__version__",
 ]
