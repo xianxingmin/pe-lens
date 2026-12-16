@@ -49,6 +49,7 @@ from .disasm import (
     reachable_functions,
 )
 from .pe import DataDirectory, PEError, PEImage, Section
+from .runtime import BuildReport, RuntimeImage, SectionDiff, compare_builds
 from .unwind import RuntimeFunction, UnwindTable
 from .xrefs import (
     CallSite,
@@ -74,6 +75,10 @@ __all__ = [
     "build_call_graph",
     "reachable_functions",
     "linear_sweep",
+    "RuntimeImage",
+    "compare_builds",
+    "BuildReport",
+    "SectionDiff",
     "find_callers",
     "find_rip_xrefs",
     "find_vtable_slot_calls",
