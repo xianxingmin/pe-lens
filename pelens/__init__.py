@@ -50,6 +50,13 @@ from .disasm import (
 )
 from .pe import DataDirectory, PEError, PEImage, Section
 from .unwind import RuntimeFunction, UnwindTable
+from .xrefs import (
+    CallSite,
+    find_callers,
+    find_rip_xrefs,
+    find_vtable_slot_calls,
+    scan_indirect_call_pattern,
+)
 
 __version__ = "0.2.0"
 
@@ -67,5 +74,10 @@ __all__ = [
     "build_call_graph",
     "reachable_functions",
     "linear_sweep",
+    "find_callers",
+    "find_rip_xrefs",
+    "find_vtable_slot_calls",
+    "scan_indirect_call_pattern",
+    "CallSite",
     "__version__",
 ]
